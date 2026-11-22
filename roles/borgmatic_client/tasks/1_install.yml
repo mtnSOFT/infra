@@ -6,7 +6,8 @@
       - borgmatic_client_server in hostvars
       - borgmatic_client_passphrase | length > 0
     fail_msg: >-
-      borgmatic_client_server must name a host in the inventory and
+      No borg server: add one to the borg_servers group, or set
+      borgmatic_client_server to its inventory hostname. And
       borgmatic_client_passphrase must be set. Got
       server={{ borgmatic_client_server }},
       passphrase_set={{ borgmatic_client_passphrase | length > 0 }}.

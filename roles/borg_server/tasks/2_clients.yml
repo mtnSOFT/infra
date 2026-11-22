@@ -1,15 +1,18 @@
 ---
-# Clients of this server: members of borg_server_clients_group whose
-# borgmatic_client_server names this host. Several servers can share the group.
+# Clients of this server: hosts in borgmatic_clients whose borgmatic_client_server
+# names this host. Same fallback as the client role's default - the first host in
+# borg_servers - because role defaults are not visible through hostvars.
 - name: Determine the borg clients of this server
   ansible.builtin.set_fact:
     borg_server_clients: >-
-      {{ groups[borg_server_clients_group] | default([])
-         | map('extract', hostvars)
-         | selectattr('borgmatic_client_server', 'defined')
-         | selectattr('borgmatic_client_server', 'equalto', inventory_hostname)
-         | map(attribute='inventory_hostname')
-         | list }}
+      {%- set ns = namespace(clients=[]) -%}
+      {%- for client in groups['borgmatic_clients'] | default([]) -%}
+        {%- if hostvars[client].borgmatic_client_server
+               | default(groups['borg_servers'] | first) == inventory_hostname -%}
+          {%- set ns.clients = ns.clients + [client] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{ ns.clients }}
 
 # A client without a key file has never run borgmatic_client: it is skipped with
 # a warning and picked up on the next run after it has. Any other error - above

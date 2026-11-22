@@ -15,8 +15,9 @@ its archives, but it can't touch the read-only snapshots on this host.
   `borg` with its home at `/var/lib/borg`, off the backup disk
 - Checks that `borg_server_repos_dir` (`/srv/borg/data`) exists and is a btrfs
   subvolume, and fails otherwise. **It never creates it.**
-- Finds its clients: hosts in `borg_server_clients_group` (default
-  `borgmatic_clients`) whose `borgmatic_client_server` names this host
+- Serves the hosts in `borgmatic_clients`. With more than one borg server, a
+  client picks its server with `borgmatic_client_server`, and the default is the
+  first host in `borg_servers`.
 - Reads each client's public key **from the client** (`delegate_to`) and renders
   `~borg/.ssh/authorized_keys` with one line per client:
   `command="borg serve --restrict-to-repository /srv/borg/data/<client>",restrict …`
@@ -110,22 +111,13 @@ cp -a --reflink=always /srv/borg/.snapshots/data.20261201T0600/apphost /srv/borg
 - `borg_server_snapshot_on_calendar`: btrbk timer time (default
   `*-*-* 06:00:00`)
 - `borg_server_scrub_on_calendar`: scrub time (default `*-*-01 08:00:00`)
-- `borg_server_clients_group`: group to look for clients in (default
-  `borgmatic_clients`)
 
 ## Usage
 
-| Playbook | Runs | Use it for |
-|---|---|---|
-| `playbooks/borg_client_setup.yml` | client keygen, then server, then clients | adding a client, first setup |
-| `playbooks/borg_server.yml` | server only | server changes (snapshots, scrub, removing a client) |
-| `playbooks/borgmatic_clients.yml` | clients only | client changes (sources, retention, schedule) |
+`ansible-playbook -i inventories/production/hosts playbooks/borg_server.yml`
 
-```bash
-ansible-playbook -i inventories/production/hosts playbooks/borg_client_setup.yml -l apphost,backuphost
-```
-
-`borg_client_setup.yml` needs both the new client and its server in `--limit`.
+To add a client, and for which playbook to use when, see the
+[borgmatic_client README](../borgmatic_client/README.md#usage).
 
 ```ini
 [borg_servers]

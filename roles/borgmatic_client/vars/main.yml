@@ -1,0 +1,8 @@
+---
+# Derived from the server's inventory entry; not meant to be set. The fallbacks
+# mirror borg_server's defaults, which are not visible through hostvars.
+borgmatic_client_server_port: "{{ hostvars[borgmatic_client_server].sshd_port | default(22) }}"
+borgmatic_client_server_repos_dir: >-
+  {{ hostvars[borgmatic_client_server].borg_server_repos_dir | default('/srv/borg/data') }}
+borgmatic_client_repository: >-
+  ssh://borg@{{ borgmatic_client_server_address }}:{{ borgmatic_client_server_port }}{{ borgmatic_client_server_repos_dir }}/{{ inventory_hostname }}

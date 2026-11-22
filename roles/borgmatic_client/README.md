@@ -57,10 +57,14 @@ shred -u /tmp/apphost.key
 
 ## Key variables
 
-- `borgmatic_client_server`: inventory hostname of the borg server (required)
+- `borgmatic_client_server`: inventory hostname of the borg server (default:
+  first host in `borg_servers`; set only with more than one server)
 - `borgmatic_client_passphrase`: repository passphrase, from vault (required)
-- `borgmatic_client_server_address` / `_port`: SSH target (default: the server's
-  `ansible_host` / `sshd_port`, else its inventory name / 22)
+- `borgmatic_client_server_address`: address the client connects to (default:
+  the server's `ansible_host`, else its inventory name). Set it only when
+  clients reach the server under another name than Ansible does, e.g. through a
+  VPN. Port and repository path always follow the server's `sshd_port` and
+  `borg_server_repos_dir`.
 - `borgmatic_client_retention`: borgmatic `keep_*` options (default 7 daily,
   4 weekly, 6 monthly)
 - `borgmatic_client_source_directories`: default `/etc`, `/root`, `/home`,
@@ -92,7 +96,6 @@ Configure it in `group_vars/borgmatic_clients/` or per host:
 
 ```yaml
 # vars.yml
-borgmatic_client_server: "backuphost"
 borgmatic_client_passphrase: "{{ vault_borgmatic_client_passphrase }}"
 
 # host_vars/apphost/vars.yml

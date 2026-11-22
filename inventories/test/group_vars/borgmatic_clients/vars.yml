@@ -1,7 +1,6 @@
 ---
 # The test container is both the borg server and its only client, reaching
 # itself over SSH on localhost.
-borgmatic_client_server: "testhost-ubuntu-24.04"
 borgmatic_client_server_address: "localhost"
 
 # Test-only value, not used anywhere else. Plain here instead of a vault file

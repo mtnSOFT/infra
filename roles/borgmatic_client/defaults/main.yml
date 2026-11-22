@@ -1,23 +1,13 @@
 ---
-# Inventory hostname of the borg server (a host running the borg_server role).
-# Used for hostvars lookups and to read its SSH host key. Required.
-borgmatic_client_server: ""
+# Inventory hostname of the borg server. Defaults to the first host in the
+# borg_servers group; set it only when there is more than one.
+borgmatic_client_server: "{{ groups['borg_servers'] | default([]) | first | default('') }}"
 
-# How this client reaches the server over SSH. Defaults follow the server's own
-# inventory entry; override when the client has to use another name or address,
-# e.g. through a VPN.
+# Address the client connects to. Defaults to the server's ansible_host; set it
+# only when clients reach the server under another name than Ansible does, e.g.
+# through a VPN.
 borgmatic_client_server_address: >-
   {{ hostvars[borgmatic_client_server].ansible_host | default(borgmatic_client_server) }}
-borgmatic_client_server_port: >-
-  {{ hostvars[borgmatic_client_server].sshd_port | default(22) }}
-
-# Must match borg_server_repos_dir on the server; read from its inventory vars
-# when set there.
-borgmatic_client_server_repos_dir: >-
-  {{ hostvars[borgmatic_client_server].borg_server_repos_dir | default('/srv/borg/data') }}
-
-borgmatic_client_repository: >-
-  ssh://borg@{{ borgmatic_client_server_address }}:{{ borgmatic_client_server_port }}{{ borgmatic_client_server_repos_dir }}/{{ inventory_hostname }}
 
 # Repository passphrase, from vault. Lives only here and in vault - the server
 # never sees it. Empty is a configuration error.

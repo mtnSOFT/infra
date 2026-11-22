@@ -18,10 +18,6 @@ borg_server_repos_dir: "{{ borg_server_mount }}/data"
 # mount btrfs.
 borg_server_require_btrfs: true
 
-# Inventory group whose hosts are backup clients. Only clients whose
-# borgmatic_client_server names this host are served by it.
-borg_server_clients_group: "borgmatic_clients"
-
 # btrbk snapshots of borg_server_repos_dir, read-only and out of every client's
 # reach. This is what protects against a compromised client deleting its own
 # archives: snapshot_preserve is the window you have to notice. Syntax per the
