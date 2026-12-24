@@ -13,7 +13,9 @@ OPNsense REST API **from the controller**. This role replaces
    address, and that `wg` is installed on the controller
 2. **clients**: [wireguard_clients](../wireguard_clients/README.md) reads each
    client's keys back from its vaulted config, or creates a new client, and
-   renders the client configs. These are the same files the Linux role wrote.
+   renders the client configs into
+   `<inventory>/wireguard_configs/<host>/clients/<name>/`. These are the same
+   files the Linux role wrote, one folder per firewall.
 3. **peers**: one WireGuard peer per client (public key, PSK, tunnel IP)
 4. **server**: the instance (`opnsense_wireguard_name`) with its key pair,
    listen port and tunnel address, with every peer linked to it. Then it
@@ -34,6 +36,16 @@ something changed.
 - **No peer purge.** Removing a client from `wireguard_client_peers` unlinks it
   from the instance, but the peer itself stays in VPN › WireGuard › Peers.
   Delete it there.
+- **Several firewalls: one VPN per host.** Every host in `opnsense_routers`
+  gets its own instance, key pair, clients and config folder. Put the VPN
+  values in `host_vars/<host>/`, not `group_vars/opnsense_routers/`, or both
+  firewalls get the same VPN. A client on both VPNs gets separate keys per
+  firewall. Set a different `wireguard_company` per host, so the two configs
+  don't share a filename (and tunnel name) on the client.
+- **Changing `wireguard_company` means new client keys.** Existing keys are
+  found by filename (`vpn-<company>-all.conf.vaulted`). Pick it for a new
+  firewall, but on an existing one keep it, or rename the `.vaulted` files to
+  match first.
 - **`--tags peers` / `--tags server` also run the clients step.** They need its
   peer list. With a missing entry the server would unlink that client, so the
   clients step fails instead of returning a short list.
@@ -49,6 +61,8 @@ verifies the web certificate against the CA in
 - `opnsense_wireguard_private_key` / `opnsense_wireguard_public_key`: the
   instance key pair (vault, no default)
 - `opnsense_wireguard_name`: instance name (default `wg0`)
+- `opnsense_wireguard_config_dir`: where this firewall's client configs are
+  stored (default `<inventory>/wireguard_configs/<inventory_hostname>`)
 - `opnsense_wireguard_reload_timeout`: API timeout for the final reload
   (default `60`)
 - These `wireguard_*` variables are shared with the Linux role:
@@ -67,12 +81,12 @@ ansible-playbook -i inventories/production/hosts playbooks/opnsense_wireguard.ym
 ansible-playbook -i inventories/production/hosts playbooks/opnsense_wireguard.yml
 ```
 
-The playbook targets `opnsense_routers`. Configure it in
-`group_vars/opnsense_routers/`. The `wireguard_*` values are the same as in
-the `wireguard` group:
+The playbook targets `opnsense_routers`. Each firewall runs its own VPN, so
+configure it in `host_vars/<host>/`. The `wireguard_*` values are the same as
+in the `wireguard` group:
 
 ```yaml
-# vars.yml
+# host_vars/fw-ext/vars.yml
 opnsense_wireguard_private_key: "{{ vault_opnsense_wireguard_private_key }}"
 opnsense_wireguard_public_key: "{{ vault_opnsense_wireguard_public_key }}"
 
@@ -107,7 +121,7 @@ opnsense_dns_acls:
     action: allow
     networks: ["{{ wireguard_subnet }}"]
 
-# vault.yml (ansible-vault)
+# host_vars/fw-ext/vault.yml (ansible-vault)
 vault_opnsense_wireguard_private_key: "..."
 vault_opnsense_wireguard_public_key: "..."
 ```
@@ -115,17 +129,38 @@ vault_opnsense_wireguard_public_key: "..."
 Unbound has to listen on the tunnel too. Leave `opnsense_dns_general.interfaces`
 unset (all interfaces), or include the WireGuard interface in it.
 
+A second firewall (e.g. `fw-int` for internal clients) gets its own
+`host_vars/fw-int/` with its own key pair, subnet, endpoint, port and
+`wireguard_client_peers`. Give it a different `wireguard_company` (e.g.
+`acme-int`) than the existing firewall.
+
+### Moving to per-host config folders
+
+Client configs used to live in `<inventory>/wireguard_configs/clients/`, shared
+by every host. Move the existing firewall's configs into its folder before the
+next run, otherwise every client gets new keys:
+
+```sh
+git mv wireguard_configs/clients wireguard_configs/fw-ext/clients
+```
+
+Then move its `wireguard_*`, key pair, rule, NAT and ACL values from
+`group_vars/opnsense_routers/` to `host_vars/fw-ext/`, and run with
+`--check --diff`. The `.vaulted` client configs must not change.
+
 ### Moving from the Linux wireguard role
 
 1. On stargate, run `sudo wg show wg0 private-key` and
    `sudo wg show wg0 public-key`, and put both into the vault as above.
 2. Copy the `wireguard_*` values from `group_vars/wireguard` into
-   `group_vars/opnsense_routers`, and add the firewall, NAT and ACL entries.
-3. Run `opnsense_router` and `opnsense_dns`, then run `opnsense_wireguard` with
+   `host_vars/<firewall>/`, and add the firewall, NAT and ACL entries.
+3. Move the client configs into the firewall's folder:
+   `git mv wireguard_configs/clients wireguard_configs/<firewall>/clients`.
+4. Run `opnsense_router` and `opnsense_dns`, then run `opnsense_wireguard` with
    `--check --diff` and for real. The `.vaulted` client configs must not
    change. If they do, a `wireguard_*` value differs from the Linux setup.
-4. Point the upstream UDP port forward for `wireguard_port` at the OPNsense
+5. Point the upstream UDP port forward for `wireguard_port` at the OPNsense
    WAN. Stop the old server with `sudo systemctl disable --now wg-quick@wg0` on
    stargate.
-5. Test one client: the handshake in VPN › WireGuard › Status, LAN access, and
+6. Test one client: the handshake in VPN › WireGuard › Status, LAN access, and
    DNS. Then remove stargate from the `wireguard` group.

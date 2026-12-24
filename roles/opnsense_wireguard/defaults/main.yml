@@ -13,6 +13,10 @@ opnsense_wireguard_ssl_verify: "{{ opnsense_router_ssl_verify | default(true) }}
 # Name of the WireGuard instance (VPN > WireGuard > Instances).
 opnsense_wireguard_name: wg0
 
+# Where this firewall's client configs are stored. One subfolder per host, so
+# several firewalls in one inventory never share (or overwrite) client keys.
+opnsense_wireguard_config_dir: "{{ inventory_dir }}/wireguard_configs/{{ inventory_hostname }}"
+
 # Key pair of the instance. OPNsense can't generate it through the API, and
 # moving from the linux wireguard role means keeping stargate's keys so the
 # existing client configs stay valid:
