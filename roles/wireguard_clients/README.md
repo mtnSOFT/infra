@@ -12,7 +12,7 @@ imports it.
   and PSK back from its vaulted config. If there is no config yet, it generates
   both (`wg genkey` / `wg genpsk`). Existing clients keep their keys.
 - Renders two configs per client into
-  `<inventory>/wireguard_configs/clients/<name>/`: `all` routes everything
+  `<local_wireguard_config_dir>/clients/<name>/`: `all` routes everything
   through the tunnel, `lan` routes only `wireguard_allowed_lan_ips`. It
   re-encrypts them with ansible-vault only when the content changed, and
   shreds the plaintext.
@@ -43,7 +43,9 @@ variables drives both the server and its clients.
 - `wireguard_mtu`: optional MTU
 - `wireguard_company`: filename prefix (default `acme`)
 - `local_wireguard_config_dir`: where configs are stored (default
-  `<inventory>/wireguard_configs`)
+  `<inventory>/wireguard_configs`). opnsense_wireguard passes a per-host
+  folder, `<inventory>/wireguard_configs/<host>`, so several servers in one
+  inventory don't share client keys.
 - `wireguard_server_public_key`: set by the calling role, not in inventory
 
 ## Usage

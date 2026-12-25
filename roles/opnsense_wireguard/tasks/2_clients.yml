@@ -9,4 +9,7 @@
 - name: Create client configs
   ansible.builtin.import_role:
     name: wireguard_clients
+  vars:
+    # Per-host folder, see opnsense_wireguard_config_dir in defaults.
+    local_wireguard_config_dir: "{{ opnsense_wireguard_config_dir }}"
   no_log: true
