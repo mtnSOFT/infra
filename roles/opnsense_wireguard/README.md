@@ -110,7 +110,7 @@ opnsense_router_rules:
     interface: [wireguard] # the WireGuard interface group; check its name on the box
     source_net: "{{ wireguard_subnet }}"
 
-opnsense_router_nat_source: # needs outbound NAT in hybrid mode
+opnsense_router_nat_source: # needs Firewall › NAT › Source NAT › Mode: hybrid
   - description: WireGuard clients to internet
     interface: wan
     source_net: "{{ wireguard_subnet }}"
@@ -129,10 +129,81 @@ vault_opnsense_wireguard_public_key: "..."
 Unbound has to listen on the tunnel too. Leave `opnsense_dns_general.interfaces`
 unset (all interfaces), or include the WireGuard interface in it.
 
-A second firewall (e.g. `fw-int` for internal clients) gets its own
-`host_vars/fw-int/` with its own key pair, subnet, endpoint, port and
-`wireguard_client_peers`. Give it a different `wireguard_company` (e.g.
-`acme-int`) than the existing firewall.
+### Setting up a new WireGuard server
+
+For example a second firewall, `fw-int`, for internal clients. Each step
+touches only that host, thanks to `--limit`.
+
+1. **Bootstrap the firewall** as described in
+   [opnsense_router › Bootstrap](../opnsense_router/README.md#bootstrap-manual-once):
+   API user and key, CA at `host_vars/fw-int/opnsense_ca.pem`, and the host in
+   the `opnsense_routers` group. Grant the API user _VPN: WireGuard_ as well.
+2. **Generate the instance key pair** on the controller (needs
+   `wireguard-tools`):
+
+   ```sh
+   priv=$(wg genkey); echo "private: $priv"; echo "public:  $(echo "$priv" | wg pubkey)"; unset priv
+   ```
+
+   Put both into `host_vars/fw-int/vault.yml` with
+   `ansible-vault edit` (or `ansible-vault create` for a new file):
+
+   ```yaml
+   vault_opnsense_wireguard_private_key: "..."
+   vault_opnsense_wireguard_public_key: "..."
+   ```
+
+3. **Write `host_vars/fw-int/vars.yml`** like the example above. It needs its
+   own subnet that doesn't overlap the other VPN or any LAN, an
+   endpoint the clients can reach, the routes and DNS for the `lan` config,
+   and the clients:
+
+   ```yaml
+   wireguard_company: acme-int # differs from the other firewall's
+   wireguard_subnet: 10.20.0.0/24
+   wireguard_internal_server_ip: 10.20.0.1/24
+   wireguard_endpoint: vpn-int.example.com
+   wireguard_allowed_lan_ips: "10.20.0.1/32, 10.0.0.0/24"
+   wireguard_dns_servers: [10.20.0.1]
+   wireguard_client_peers:
+     - name: alice
+       ip: 10.20.0.2/32
+   ```
+
+   Add the `opnsense_router_rules`, `opnsense_router_nat_source` and
+   `opnsense_dns_acls` entries for this VPN too. Leave out the NAT entry if
+   clients shouldn't reach the internet through this firewall.
+4. **Create the VPN:**
+
+   ```sh
+   ansible-playbook -i inventories/production/hosts playbooks/opnsense_wireguard.yml --limit fw-int
+   ```
+
+   This creates the instance, a peer per client, and the client configs in
+   `wireguard_configs/fw-int/clients/<name>/`.
+5. **Open the firewall and DNS.** Check the WireGuard interface group's name
+   under Interfaces › Groups (the rule above assumes `wireguard`), then:
+
+   ```sh
+   ansible-playbook -i inventories/production/hosts playbooks/opnsense_router.yml --limit fw-int --check --diff
+   ansible-playbook -i inventories/production/hosts playbooks/opnsense_router.yml --limit fw-int
+   ansible-playbook -i inventories/production/hosts playbooks/opnsense_dns.yml --limit fw-int
+   ```
+
+6. **Make the endpoint reachable.** Point `wireguard_endpoint` (DNS) at the
+   firewall. If something sits in front of it, forward UDP `wireguard_port`
+   to the firewall.
+7. **Test with one client.** Import its config, e.g. as a QR code for mobile:
+
+   ```sh
+   ansible-vault view wireguard_configs/fw-int/clients/alice/vpn-acme-int-lan.conf.vaulted | qrencode -t ansiutf8
+   ```
+
+   Check the handshake in VPN › WireGuard › Status, then LAN access and DNS
+   from the client.
+8. **Commit** `host_vars/fw-int/` and `wireguard_configs/fw-int/` to the
+   inventory repo. The `.vaulted` files hold the client keys. Without them,
+   the next run generates new keys for every client.
 
 ### Moving to per-host config folders
 
