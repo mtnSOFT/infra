@@ -6,7 +6,7 @@
   tags: [ufw]
 
 - import_tasks: 2_nat.yml
-  tags: [nat, wireguard]
+  tags: [nat]
 
 - import_tasks: 9_reload.yml
   tags: [reload]

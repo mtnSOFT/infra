@@ -1,0 +1,26 @@
+---
+# Only the clients step - the rest of the role needs the OPNsense API.
+- name: Converge
+  hosts: opnsense_routers
+  become: false
+  tasks:
+    - name: Create client configs
+      ansible.builtin.include_role:
+        name: opnsense_wireguard
+        tasks_from: 2_clients.yml
+
+    - name: Remember the client public keys
+      ansible.builtin.set_fact:
+        _first_run_keys: "{{ _opnsense_wireguard_peers | map(attribute='public_key') | list }}"
+
+    - name: Create client configs again
+      ansible.builtin.include_role:
+        name: opnsense_wireguard
+        tasks_from: 2_clients.yml
+
+    - name: Check that existing client keys are reused
+      ansible.builtin.assert:
+        that:
+          - _first_run_keys | length == 2
+          - _first_run_keys == _opnsense_wireguard_peers | map(attribute='public_key') | list
+        quiet: true

@@ -64,8 +64,7 @@ stack. Needs the [docker-compose](../docker-compose/README.md) role first.
 
 `ansible-playbook -i inventories/production/hosts playbooks/pihole.yml`
 
-Targets `linux_routers`; also runs as part of the
-[linux_router](../linux_router/README.md) playbook. Configure it in
+Targets `linux_routers`. Configure it in
 `group_vars/linux_routers/`:
 
 ```yaml

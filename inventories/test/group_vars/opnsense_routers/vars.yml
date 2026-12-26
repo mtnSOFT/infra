@@ -1,0 +1,15 @@
+---
+# molecule/opnsense_wireguard only runs the clients step (no OPNsense API).
+opnsense_wireguard_public_key: "bWFkZS11cC10ZXN0LXNlcnZlci1wdWJsaWMta2V5LT0="
+opnsense_wireguard_address: "10.10.0.1/24"
+opnsense_wireguard_port: 51842
+opnsense_wireguard_endpoint: "vpn.example.com"
+opnsense_wireguard_lan_ips: "10.10.0.1/32, 192.168.0.1/24"
+opnsense_wireguard_dns_servers: [8.8.8.8]
+opnsense_wireguard_clients:
+  - name: "alice"
+    ip: "10.10.0.2/32"
+  - name: "bob"
+    ip: "10.10.0.3/32"
+# Outside inventory_dir, which breaks molecule tests.
+opnsense_wireguard_config_dir: "/tmp/molecule/wireguard_configs/{{ inventory_hostname }}"

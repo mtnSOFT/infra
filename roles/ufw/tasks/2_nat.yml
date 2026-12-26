@@ -7,25 +7,16 @@
 # Sources, in order:
 #   - ufw_nat_rules        explicit, arbitrary rules
 #   - server_lan_nat       server LAN -> upstream LAN (this router as gateway)
-#   - wireguard_subnet     VPN clients -> upstream (kept for backwards compat)
 - name: Build masquerade rule list
   ansible.builtin.set_fact:
     _ufw_masquerade_rules: >-
       {{ (ufw_nat_rules | default([]))
          + ([{'source': server_lan_cidr, 'out_interface': lan_interface}]
-            if (server_lan_nat | default(false) | bool) else [])
-         + ([{'source': wireguard_subnet, 'out_interface': wireguard_external_interface}]
-            if (wireguard_subnet is defined) else []) }}
+            if (server_lan_nat | default(false) | bool) else []) }}
 
 - name: Configure UFW NAT masquerading
   when: _ufw_masquerade_rules | length > 0
   block:
-    - name: Remove legacy WireGuard-only NAT block (folded into the unified block)
-      ansible.builtin.blockinfile:
-        path: /etc/ufw/before.rules
-        marker: "# {mark} ANSIBLE MANAGED BLOCK - WireGuard NAT"
-        state: absent
-
     - name: Render NAT masquerade rules into before.rules
       ansible.builtin.blockinfile:
         path: /etc/ufw/before.rules

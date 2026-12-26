@@ -1,0 +1,16 @@
+[Interface]
+PrivateKey = {{ client_private_key }}
+Address = {{ client.ip }}
+{% if opnsense_wireguard_dns_servers | length > 0 %}
+DNS = {{ opnsense_wireguard_dns_servers | join(', ') }}
+{% endif %}
+{% if opnsense_wireguard_mtu %}
+MTU = {{ opnsense_wireguard_mtu }}
+{% endif %}
+
+[Peer]
+PublicKey = {{ opnsense_wireguard_public_key }}
+PresharedKey = {{ client_preshared_key }}
+Endpoint = {{ opnsense_wireguard_endpoint }}:{{ opnsense_wireguard_port }}
+AllowedIPs = 0.0.0.0/0
+PersistentKeepalive = 25

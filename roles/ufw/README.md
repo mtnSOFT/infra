@@ -9,7 +9,7 @@ Configures the UFW firewall: default policies, rules and (optional) NAT masquera
 - Resets UFW and sets default policies (in: deny, out: allow, routed: deny)
 - Applies default, group and host rules, then enables UFW
 - Renders NAT masquerade rules into a single `*nat` block in `before.rules`
-  (server LAN NAT and/or WireGuard NAT) and adds a `ufw route allow` for each
+  and adds a `ufw route allow` for each
   masqueraded source, so forwarding can stay default-deny
 
 ## Key variables
@@ -23,7 +23,6 @@ Configures the UFW firewall: default policies, rules and (optional) NAT masquera
 - `server_lan_nat` — masquerade `server_lan_cidr` out `lan_interface` (default `false`)
 - `lan_interface` — upstream LAN-facing interface used as the NAT egress (default `eth0`)
 - `ufw_nat_rules` — extra masquerade rules (`{ source, out_interface }`), same `*nat` block
-- `wireguard_subnet` / `wireguard_external_interface` — add WireGuard NAT masquerading
 
 ## Defining rules
 
@@ -77,16 +76,15 @@ ufw_default_rules:
 ## NAT masquerading
 
 The role renders all masquerade rules into one `*nat` block in `before.rules`
-(iptables-restore allows only a single `*nat` table). Kernel IP forwarding is
-enabled by the [linux_router](../linux_router/README.md) role
-(`net.ipv4.ip_forward=1`).
+(iptables-restore allows only a single `*nat` table). The host needs kernel IP
+forwarding (`net.ipv4.ip_forward=1`); this role doesn't enable it.
 
 Forwarding stays **default-deny** (`ufw_default_policy_routed: deny`): for every
 masqueraded source the role adds `ufw route allow from <cidr>`, permitting that
 subnet out to anywhere while everything else stays blocked. To instead allow all
 forwarded traffic, set `ufw_default_policy_routed: allow`.
 
-**Server LAN NAT** — make a router (e.g. the `stargate` gateway) NAT the server
+**Server LAN NAT** — make a router NAT the server
 LAN out to the upstream LAN / Internet
 (`server LAN -> router -> LAN -> upstream router -> Internet`). Set on the router,
 e.g. `inventories/production/group_vars/linux_routers/vars.yml`:
@@ -104,9 +102,6 @@ ufw_nat_rules:
   - source: "10.20.0.0/24"
     out_interface: "eth0"
 ```
-
-WireGuard NAT is added automatically when `wireguard_subnet` is set, into the
-same block.
 
 ## Usage
 
