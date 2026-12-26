@@ -1,5 +1,5 @@
 # Tests run against the single molecule platform host (see the working
-# wireguard / linux_base scenarios for the same default-host pattern).
+# linux_base scenario for the same default-host pattern).
 
 
 # --- Authoritative server (loopback, behind the recursor) ---

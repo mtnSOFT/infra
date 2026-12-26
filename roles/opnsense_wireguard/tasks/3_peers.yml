@@ -6,7 +6,7 @@
     psk: "{{ item.preshared_key }}"
     allowed_ips: ["{{ item.ip }}"]
     reload: false
-  loop: "{{ wireguard_clients_peers }}"
+  loop: "{{ _opnsense_wireguard_peers }}"
   loop_control:
     label: "{{ item.name }} ({{ item.ip }})"
   register: _opnsense_wireguard_peers_result

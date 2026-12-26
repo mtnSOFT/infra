@@ -1,7 +1,7 @@
 [example_group]
 #testhost ansible_host=10.42.42.42
 
-[wireguard]
+[opnsense_routers]
 testhost-ubuntu-24.04
 
 [powerdns]

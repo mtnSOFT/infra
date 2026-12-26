@@ -82,7 +82,7 @@ jobs:
           fi
 
           # Roles a scenario's role pulls in, which have no scenario of their own.
-          declare -A DEPS=([wireguard]="wireguard_clients")
+          declare -A DEPS=()
 
           # Otherwise: a scenario runs if its role, a role it depends on, or its
           # molecule scenario changed.

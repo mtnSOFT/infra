@@ -20,11 +20,33 @@ opnsense_wireguard_config_dir: "{{ inventory_dir }}/wireguard_configs/{{ invento
 # opnsense_wireguard_private_key:
 # opnsense_wireguard_public_key:
 
-# Also required: wireguard_internal_server_ip (e.g. 10.10.0.1/24) and the
-# wireguard_clients variables (wireguard_endpoint, wireguard_allowed_lan_ips).
-wireguard_port: 51820
-wireguard_mtu: ""
-wireguard_client_peers: []
+# Tunnel address of the instance with prefix, e.g. 10.10.0.1/24 (required).
+# opnsense_wireguard_address:
+
+# Listen port and MTU (empty = OPNsense's 1420).
+opnsense_wireguard_port: 51820
+opnsense_wireguard_mtu: ""
+
+# --- Clients ------------------------------------------------------------------
+# One peer and two configs (all / lan) per client.
+opnsense_wireguard_clients: []
+# Example:
+# opnsense_wireguard_clients:
+#   - name: alice
+#     ip: 10.10.0.2/32
+
+# Public name or IP the clients connect to (required).
+# opnsense_wireguard_endpoint: vpn.example.com
+
+# Routes of the "lan" config (required), e.g. "10.10.0.1/32, 10.0.0.0/24".
+# opnsense_wireguard_lan_ips:
+
+# DNS servers pushed to clients.
+opnsense_wireguard_dns_servers: [10.10.0.1]
+
+# Prefix of the client config filenames: vpn-<company>-{all,lan}.conf.
+# Existing keys are found by filename, so don't change it later.
+opnsense_wireguard_company: acme
 
 # Seconds to wait for the final WireGuard reload.
 opnsense_wireguard_reload_timeout: 60

@@ -1,24 +1,24 @@
 ---
 - name: Set client config all path
   ansible.builtin.set_fact:
-    client_config_all_path: "{{ local_wireguard_client_config_dir }}/{{ client.name }}/vpn-{{ wireguard_company }}-all.conf"
+    client_config_all_path: "{{ _opnsense_wireguard_client_dir }}/{{ client.name }}/vpn-{{ opnsense_wireguard_company }}-all.conf"
 
 - name: Set client config lan path
   ansible.builtin.set_fact:
-    client_config_lan_path: "{{ local_wireguard_client_config_dir }}/{{ client.name }}/vpn-{{ wireguard_company }}-lan.conf"
+    client_config_lan_path: "{{ _opnsense_wireguard_client_dir }}/{{ client.name }}/vpn-{{ opnsense_wireguard_company }}-lan.conf"
 
 - name: Make sure client config dir exists for given client
   delegate_to: localhost
   ansible.builtin.file:
-    path: "{{ local_wireguard_client_config_dir }}/{{ client.name }}"
+    path: "{{ _opnsense_wireguard_client_dir }}/{{ client.name }}"
     state: directory
     mode: "0700"
-    owner: "{{ local_user }}"
-    group: "{{ local_user }}"
+    owner: "{{ _opnsense_wireguard_local_user }}"
+    group: "{{ _opnsense_wireguard_local_user }}"
 
 - name: Check if client config exists
   delegate_to: localhost
-  stat:
+  ansible.builtin.stat:
     path: "{{ client_config_all_path }}.vaulted"
   register: client_config_stat
 
@@ -31,8 +31,8 @@
 - name: Extract client config private key if present
   delegate_to: localhost
   become: yes
-  become_user: "{{ local_user }}"
-  shell: "ansible-vault view {{ client_config_all_path }}.vaulted | grep '^PrivateKey' | awk '{print $3}'"
+  become_user: "{{ _opnsense_wireguard_local_user }}"
+  ansible.builtin.shell: "ansible-vault view {{ client_config_all_path }}.vaulted | grep '^PrivateKey' | awk '{print $3}'"
   register: existing_client_private_key
   changed_when: false
   when: client_config_stat.stat.exists
@@ -44,13 +44,13 @@
 - name: Extract client config preshared key if present
   delegate_to: localhost
   become: yes
-  become_user: "{{ local_user }}"
-  shell: "ansible-vault view {{ client_config_all_path }}.vaulted | grep '^PresharedKey' | awk '{print $3}'"
+  become_user: "{{ _opnsense_wireguard_local_user }}"
+  ansible.builtin.shell: "ansible-vault view {{ client_config_all_path }}.vaulted | grep '^PresharedKey' | awk '{print $3}'"
   register: existing_client_preshared_key
   changed_when: false
   when: client_config_stat.stat.exists
 
-- name: Create client private key
+- name: Create client preshared key
   ansible.builtin.shell: |
     wg genpsk
   register: generated_client_preshared_key
@@ -66,15 +66,15 @@
     src: "client-peer-all.conf.j2"
     dest: "{{ client_config_all_path }}"
     mode: "0600"
-    owner: "{{ local_user }}"
-    group: "{{ local_user }}"
+    owner: "{{ _opnsense_wireguard_local_user }}"
+    group: "{{ _opnsense_wireguard_local_user }}"
   changed_when: false
 
 - name: Encrypt client config for {{ client.name }} (all) if it has changed
   delegate_to: localhost
   become: yes
-  become_user: "{{ local_user }}"
-  shell: |
+  become_user: "{{ _opnsense_wireguard_local_user }}"
+  ansible.builtin.shell: |
     set -euo pipefail
     if [ -f "{{ client_config_all_path }}.vaulted" ]; then
       if ansible-vault view "{{ client_config_all_path }}.vaulted" | cmp -s - "{{ client_config_all_path }}"; then
@@ -92,15 +92,15 @@
     src: "client-peer-lan.conf.j2"
     dest: "{{ client_config_lan_path }}"
     mode: "0600"
-    owner: "{{ local_user }}"
-    group: "{{ local_user }}"
+    owner: "{{ _opnsense_wireguard_local_user }}"
+    group: "{{ _opnsense_wireguard_local_user }}"
   changed_when: false
 
 - name: Encrypt client config for {{ client.name }} (lan) if it has changed
   delegate_to: localhost
   become: yes
-  become_user: "{{ local_user }}"
-  shell: |
+  become_user: "{{ _opnsense_wireguard_local_user }}"
+  ansible.builtin.shell: |
     set -euo pipefail
     if [ -f "{{ client_config_lan_path }}.vaulted" ]; then
       if ansible-vault view "{{ client_config_lan_path }}.vaulted" | cmp -s - "{{ client_config_lan_path }}"; then
@@ -115,7 +115,7 @@
 - name: Shred and delete unencrypted config files
   delegate_to: localhost
   become: yes
-  become_user: "{{ local_user }}"
+  become_user: "{{ _opnsense_wireguard_local_user }}"
   ansible.builtin.shell: |
     shred -u "{{ config }}"
   loop: "{{ [client_config_all_path, client_config_lan_path] }}"
@@ -124,14 +124,14 @@
   changed_when: false
 
 - name: Extract client public key
-  shell: "echo '{{ client_private_key }}' | wg pubkey"
+  ansible.builtin.shell: "echo '{{ client_private_key }}' | wg pubkey"
   register: client_public_key
   changed_when: false
 
-- name: Add {{ client.name }} to the server's peer list
+- name: Add {{ client.name }} to the peer list
   ansible.builtin.set_fact:
-    wireguard_clients_peers: >-
-      {{ wireguard_clients_peers + [{
+    _opnsense_wireguard_peers: >-
+      {{ _opnsense_wireguard_peers + [{
            'name': client.name,
            'ip': client.ip,
            'public_key': client_public_key.stdout,
