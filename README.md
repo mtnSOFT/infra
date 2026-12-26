@@ -33,7 +33,7 @@ directory structure:
 | [pihole](roles/pihole/README.md)                         | Pi-hole DNS sinkhole / ad blocker                                          |
 | [postgresql](roles/postgresql/README.md)                 | PostgreSQL 17 server                                                       |
 | [powerdns](roles/powerdns/README.md)                     | Authoritative PowerDNS server + Recursor (resolves outside the local zone) |
-| [ufw](roles/ufw/README.md)                               | UFW firewall: policies, rules and NAT                                      |
+| [ufw](roles/ufw/README.md)                               | UFW host firewall: policies and rules                                      |
 
 ## Getting Started
 
