@@ -40,8 +40,8 @@ def test_data_directory_belongs_to_the_container_git_user(host):
 
 def test_no_secrets_file(host):
     # SQLite needs no password and Gitea generates its own SECRET_KEY /
-    # INTERNAL_TOKEN into data/gitea/conf/app.ini, so unlike the pihole and
-    # monitoring stacks this one renders no .env.
+    # INTERNAL_TOKEN into data/gitea/conf/app.ini, so unlike the monitoring
+    # stack this one renders no .env.
     assert not host.file(f"{BASE}/.env").exists
 
 

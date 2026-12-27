@@ -26,6 +26,7 @@
   ansible.builtin.shell: |
     wg genkey
   register: generated_client_private_key
+  check_mode: false # only prints a key, so --check can build the peer list
   when: not client_config_stat.stat.exists
 
 - name: Extract client config private key if present
@@ -35,6 +36,7 @@
   ansible.builtin.shell: "ansible-vault view {{ client_config_all_path }}.vaulted | grep '^PrivateKey' | awk '{print $3}'"
   register: existing_client_private_key
   changed_when: false
+  check_mode: false # read-only
   when: client_config_stat.stat.exists
 
 - name: set client_private_key
@@ -48,12 +50,14 @@
   ansible.builtin.shell: "ansible-vault view {{ client_config_all_path }}.vaulted | grep '^PresharedKey' | awk '{print $3}'"
   register: existing_client_preshared_key
   changed_when: false
+  check_mode: false # read-only
   when: client_config_stat.stat.exists
 
 - name: Create client preshared key
   ansible.builtin.shell: |
     wg genpsk
   register: generated_client_preshared_key
+  check_mode: false # only prints a key
   when: not client_config_stat.stat.exists
 
 - name: set client_preshared_key
@@ -127,6 +131,7 @@
   ansible.builtin.shell: "echo '{{ client_private_key }}' | wg pubkey"
   register: client_public_key
   changed_when: false
+  check_mode: false # read-only
 
 - name: Add {{ client.name }} to the peer list
   ansible.builtin.set_fact:

@@ -30,7 +30,6 @@ directory structure:
 | [opnsense_dns](roles/opnsense_dns/README.md)             | Unbound DNS on OPNsense via its API: host overrides, aliases, forwarding   |
 | [opnsense_router](roles/opnsense_router/README.md)       | OPNsense router via its API: routes, aliases, NAT and filter rules         |
 | [opnsense_wireguard](roles/opnsense_wireguard/README.md) | WireGuard VPN on OPNsense via its API, with vaulted client configs         |
-| [pihole](roles/pihole/README.md)                         | Pi-hole DNS sinkhole / ad blocker                                          |
 | [postgresql](roles/postgresql/README.md)                 | PostgreSQL 17 server                                                       |
 | [powerdns](roles/powerdns/README.md)                     | Authoritative PowerDNS server + Recursor (resolves outside the local zone) |
 | [ufw](roles/ufw/README.md)                               | UFW host firewall: policies and rules                                      |

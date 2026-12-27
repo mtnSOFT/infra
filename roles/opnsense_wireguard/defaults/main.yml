@@ -28,7 +28,8 @@ opnsense_wireguard_port: 51820
 opnsense_wireguard_mtu: ""
 
 # --- Clients ------------------------------------------------------------------
-# One peer and two configs (all / lan) per client.
+# One peer and two configs (all / lan) per client. At least one is required:
+# the server links exactly these peers, so an empty list would unlink all.
 opnsense_wireguard_clients: []
 # Example:
 # opnsense_wireguard_clients:

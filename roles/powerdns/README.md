@@ -61,6 +61,5 @@ package (recursor 4.9.x) predates the YAML settings this role uses; recursor
 Targets the `powerdns` inventory group.
 
 > This role assumes the recursor owns port `53` on the host (standalone DNS
-> server). Co-locating it with [pihole](../pihole/README.md), which also binds
-> `:53`, is out of scope — run them on separate hosts, or set
+> server). If something else needs `:53` there, set
 > `powerdns_recursor_enabled: false` to keep only the authoritative server.

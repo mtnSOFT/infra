@@ -5,48 +5,52 @@
 # molecule tests it on its own (tasks_from: 2_clients.yml).
 - name: Validate client inputs
   ansible.builtin.assert:
-    that:
-      - opnsense_wireguard_public_key | default('') | length > 0
-      - opnsense_wireguard_endpoint is defined
-      - opnsense_wireguard_lan_ips is defined
-      - opnsense_wireguard_clients | rejectattr('name', 'defined') | list | length == 0
-      - opnsense_wireguard_clients | rejectattr('ip', 'defined') | list | length == 0
-    fail_msg: >-
-      The client configs need opnsense_wireguard_public_key,
-      opnsense_wireguard_endpoint, opnsense_wireguard_lan_ips, and a `name` and
-      `ip` for every opnsense_wireguard_clients entry.
+    that: _missing | length == 0
+    fail_msg: "opnsense_wireguard clients are missing: {{ _missing | join('; ') }}"
     quiet: true
+  vars:
+    _missing: >-
+      {{ ([] if opnsense_wireguard_public_key | default('') | length > 0
+          else ['opnsense_wireguard_public_key'])
+       + ([] if opnsense_wireguard_endpoint is defined
+          else ['opnsense_wireguard_endpoint'])
+       + ([] if opnsense_wireguard_lan_ips is defined
+          else ['opnsense_wireguard_lan_ips'])
+       + ([] if opnsense_wireguard_clients | length > 0
+          else ['opnsense_wireguard_clients (an empty list would unlink every peer)'])
+       + ([] if opnsense_wireguard_clients | rejectattr('name', 'defined') | list | length == 0
+          else ['a name on every opnsense_wireguard_clients entry'])
+       + ([] if opnsense_wireguard_clients | rejectattr('ip', 'defined') | list | length == 0
+          else ['an ip on every opnsense_wireguard_clients entry']) }}
 
-# Censored: these tasks handle the client private keys.
-- name: Create client configs
-  no_log: true
-  block:
-    - name: Set client config paths
-      ansible.builtin.set_fact:
-        _opnsense_wireguard_local_user: "{{ lookup('env', 'USER') }}"
-        _opnsense_wireguard_client_dir: "{{ opnsense_wireguard_config_dir }}/clients"
-        _opnsense_wireguard_peers: []
+- name: Set client config paths
+  ansible.builtin.set_fact:
+    _opnsense_wireguard_local_user: "{{ lookup('env', 'USER') }}"
+    _opnsense_wireguard_client_dir: "{{ opnsense_wireguard_config_dir }}/clients"
+    _opnsense_wireguard_peers: []
 
-    - name: Make sure the client config directory exists
-      delegate_to: localhost
-      ansible.builtin.file:
-        path: "{{ _opnsense_wireguard_client_dir }}"
-        state: directory
-        mode: "0700"
-        owner: "{{ _opnsense_wireguard_local_user }}"
-        group: "{{ _opnsense_wireguard_local_user }}"
-      changed_when: false
+- name: Make sure the client config directory exists
+  delegate_to: localhost
+  ansible.builtin.file:
+    path: "{{ _opnsense_wireguard_client_dir }}"
+    state: directory
+    mode: "0700"
+    owner: "{{ _opnsense_wireguard_local_user }}"
+    group: "{{ _opnsense_wireguard_local_user }}"
+  changed_when: false
 
-    # Tags don't reach into a dynamic include: `apply` makes the per-client
-    # tasks run whenever this include is selected, e.g. by --tags peers.
-    - name: Create client config files
-      ansible.builtin.include_tasks:
-        file: create-client-config.yml
-        apply:
-          tags: [always]
-      loop_control:
-        loop_var: client
-      loop: "{{ opnsense_wireguard_clients }}"
+# Tags don't reach into a dynamic include: `apply` makes the per-client tasks
+# run whenever this include is selected, e.g. by --tags peers. They handle the
+# client private keys, so `apply` censors them too.
+- name: Create client config files
+  ansible.builtin.include_tasks:
+    file: create-client-config.yml
+    apply:
+      tags: [always]
+      no_log: true
+  loop_control:
+    loop_var: client
+  loop: "{{ opnsense_wireguard_clients }}"
 
 # The server links exactly these peers - a short list would unlink the missing
 # clients, so never hand one on.

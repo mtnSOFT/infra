@@ -26,7 +26,8 @@ WireGuard is reloaded once at the end, if something changed.
 - **Keep `opnsense_wireguard_company`.** Keys are found by filename
   (`vpn-<company>-all.conf.vaulted`). Use a different one per firewall.
 - **The controller needs `wireguard-tools`.**
-- **No `--check` on a new client.** Its keys can't be generated in check mode.
+- **`--check` shows new clients with throwaway keys.** Nothing is written;
+  the real keys are generated on the first real run.
 - **Firewall, NAT and DNS come from the other roles.** Without them, the
   handshake works but no traffic flows.
 - **No peer purge.** A removed client is unlinked, but its peer stays in
@@ -42,7 +43,7 @@ needs _VPN: WireGuard_.
 - `opnsense_wireguard_address`: tunnel address with prefix (required)
 - `opnsense_wireguard_endpoint`: name or IP clients connect to (required)
 - `opnsense_wireguard_lan_ips`: routes of the `lan` config (required)
-- `opnsense_wireguard_clients`: clients (`name`, `ip`)
+- `opnsense_wireguard_clients`: clients (`name`, `ip`, at least one)
 - `opnsense_wireguard_port`: listen port (default `51820`)
 - `opnsense_wireguard_mtu`: MTU (default OPNsense's 1420)
 - `opnsense_wireguard_dns_servers`: DNS for clients (default `[10.10.0.1]`)
