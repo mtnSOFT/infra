@@ -1,7 +1,0 @@
----
-- name: Apply pihole role
-  hosts: linux_routers
-  become: true
-  roles:
-    - docker-compose
-    - pihole

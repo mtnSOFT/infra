@@ -1,13 +1,10 @@
 [example_group]
 #testhost ansible_host=10.42.42.42
 
-[wireguard]
+[opnsense_routers]
 testhost-ubuntu-24.04
 
 [powerdns]
-testhost-ubuntu-24.04
-
-[pihole]
 testhost-ubuntu-24.04
 
 [monitoring]

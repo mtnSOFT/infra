@@ -1,0 +1,11 @@
+---
+# In production the clients step runs on the controller (connection: local);
+# here it runs on the test container, which needs `wg`.
+- name: Prepare
+  hosts: opnsense_routers
+  become: true
+  tasks:
+    - name: Install wireguard-tools
+      ansible.builtin.apt:
+        name: wireguard-tools
+        update_cache: true

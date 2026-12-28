@@ -12,7 +12,7 @@ pdns_records_manual:
     type: A
     content: 192.168.1.100
     ttl: 3600
-  - name: pihole
+  - name: dns
     zone: example.local
     type: CNAME
     content: "stargate.example.local"

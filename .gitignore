@@ -1,4 +1,3 @@
 megalinter-reports/
 inventories/production
 .galaxy/
-inventories/test/wireguard_configs

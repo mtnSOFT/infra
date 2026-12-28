@@ -5,10 +5,10 @@
     name: "{{ opnsense_wireguard_name }}"
     private_key: "{{ opnsense_wireguard_private_key }}"
     public_key: "{{ opnsense_wireguard_public_key }}"
-    port: "{{ wireguard_port }}"
-    allowed_ips: ["{{ wireguard_internal_server_ip }}"]
-    mtu: "{{ wireguard_mtu | default(omit, true) }}"
-    peers: "{{ wireguard_clients_peers | map(attribute='name') | list }}"
+    port: "{{ opnsense_wireguard_port }}"
+    allowed_ips: ["{{ opnsense_wireguard_address }}"]
+    mtu: "{{ opnsense_wireguard_mtu | default(omit, true) }}"
+    peers: "{{ _opnsense_wireguard_peers | map(attribute='name') | list }}"
     reload: false
   register: _opnsense_wireguard_server_result
 

@@ -1,8 +1,0 @@
----
-- name: Deploy Pi-hole container stack
-  community.docker.docker_compose_v2:
-    project_src: "{{ pihole_dir }}"
-    state: present
-    pull: always
-    remove_orphans: true
-  when: pihole_deploy | bool

@@ -74,7 +74,7 @@ requires the CA in `<inventory>/host_vars/<host>/opnsense_ca.pem`.
 ```sh
 ansible-playbook -i inventories/production/hosts playbooks/opnsense_dns.yml --check --diff
 ansible-playbook -i inventories/production/hosts playbooks/opnsense_dns.yml
-dig @<opnsense-lan-ip> pihole.int.example.net
+dig @<opnsense-lan-ip> git.int.example.net
 ```
 
 The playbook targets `opnsense_routers`, the same group and vault credentials
@@ -85,7 +85,7 @@ opnsense_dns_domain: int.example.net
 
 # node42, node1, … get A records from the inventory automatically
 opnsense_dns_aliases:
-  - alias: pihole
+  - alias: git
     target: node42.int.example.net
   - alias: code
     target: node1.int.example.net
