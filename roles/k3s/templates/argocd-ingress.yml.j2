@@ -24,6 +24,6 @@ spec:
 #          scheme: h2c
 #          serversTransport: argocd-internal-servers-transport
   tls:
-    #certResolver: letsencrypt
+    certResolver: letsencrypt
     domains:
       - main: "{{ argocd_hostname }}"

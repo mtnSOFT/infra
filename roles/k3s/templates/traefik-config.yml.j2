@@ -1,0 +1,29 @@
+---
+# Overrides values of the Traefik chart bundled with k3s; the k3s helm-controller
+# re-deploys Traefik when this changes.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    # acme.json must survive restarts, otherwise every restart re-issues the
+    # certificates and runs into Let's Encrypt's rate limits.
+    persistence:
+      enabled: true
+      size: 128Mi
+      path: /data
+    env:
+      - name: INFOMANIAK_ACCESS_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: traefik-infomaniak
+            key: token
+    additionalArguments:
+      - "--certificatesresolvers.letsencrypt.acme.email={{ k3s_acme_email }}"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
+      - "--certificatesresolvers.letsencrypt.acme.dnschallenge.provider=infomaniak"
+      # Public resolvers for the propagation check: internal split DNS may answer
+      # for the same zone and never show the TXT record.
+      - "--certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers={{ k3s_acme_dns_resolvers | join(',') }}"

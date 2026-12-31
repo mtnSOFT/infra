@@ -1,2 +1,10 @@
-cert_manager_version: "v1.14.0"
 kubeconfig: "/etc/rancher/k3s/k3s.yaml"
+
+# Let's Encrypt for Traefik (DNS-01 via Infomaniak). Token from vault; needs
+# domain:read, dns:read and dns:write and is account-wide.
+k3s_acme_email: ""
+k3s_infomaniak_api_token: ""
+# Resolvers lego uses to check that the challenge TXT record is visible.
+k3s_acme_dns_resolvers:
+  - "1.1.1.1:53"
+  - "8.8.8.8:53"
