@@ -12,6 +12,7 @@
     name:
       - curl
       - apt-transport-https
+      - python3-kubernetes # for kubernetes.core modules
     state: present
 
 - name: Download k3s installation script

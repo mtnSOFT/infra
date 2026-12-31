@@ -5,9 +5,6 @@
 - import_tasks: 1_install.yml
   tags: [install]
 
-- import_tasks: 2_kvm.yml
-  tags: [kvm]
-
 - import_tasks: 3_cert-manager.yml
   tags: [cert-manager]
 

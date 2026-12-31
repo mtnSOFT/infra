@@ -1,8 +1,0 @@
----
-- name: Install kvm and related packages
-  package:
-    name:
-      - qemu-kvm
-      - libvirt-daemon-system
-      - libvirt-clients
-    state: present
