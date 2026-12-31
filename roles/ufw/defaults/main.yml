@@ -33,4 +33,3 @@ ufw_applications: []
 # networks
 server_lan_cidr: "10.0.0.0/24"
 lan_cidr: "192.168.1.0/24"
-
