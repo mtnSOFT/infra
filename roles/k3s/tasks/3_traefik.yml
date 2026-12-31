@@ -1,0 +1,42 @@
+---
+# Let's Encrypt for the bundled Traefik: DNS-01 over the Infomaniak API (lego's
+# "infomaniak" provider). IngressRoutes opt in with `tls.certResolver: letsencrypt`.
+- name: only when k3s master
+  block:
+    - name: Check ACME variables
+      assert:
+        that:
+          - k3s_acme_email | length > 0
+          - k3s_infomaniak_api_token | length > 0
+        fail_msg: "k3s_acme_email and k3s_infomaniak_api_token must be set (token from vault)."
+        quiet: true
+
+    - name: Store Infomaniak API token for Traefik
+      kubernetes.core.k8s:
+        kubeconfig: "{{ kubeconfig }}"
+        state: present
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: traefik-infomaniak
+            namespace: kube-system
+          type: Opaque
+          stringData:
+            token: "{{ k3s_infomaniak_api_token }}"
+      no_log: true
+
+    - name: Configure Traefik ACME resolver
+      kubernetes.core.k8s:
+        kubeconfig: "{{ kubeconfig }}"
+        state: present
+        definition: "{{ lookup('template', 'traefik-config.yml.j2') | from_yaml }}"
+
+  # checkov (CKV2_ANSIBLE_3) wants a rescue, and its inline skip does not work on
+  # blocks. Re-fail so the play still aborts.
+  rescue:
+    - name: Fail after Traefik ACME configuration error
+      ansible.builtin.fail:
+        msg: "Traefik ACME configuration failed on {{ inventory_hostname }}, see the failed task above."
+
+  when: inventory_hostname == k3s_master
